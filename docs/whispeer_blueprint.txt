@@ -1,0 +1,328 @@
+====================================================
+WHISPEER - PRODUCT BLUEPRINT (SINGLE SOURCE OF TRUTH)
+====================================================
+
+PRODUCT DEFINITION
+------------------
+Name: Whispeer
+Concept: Anonymous confession & mental support app for Gen Z
+
+Core Principles:
+- Users never provide real identity (no email, no phone)
+- Backend assigns anonymous nickname + avatar
+- Device-based pseudo-login for authentication
+- Focus on mental health support and anonymous sharing
+
+Key Features:
+1. Anonymous onboarding (device-based authentication)
+2. Topic-based confession posts (Love, Mental Health, Family, Study, Work, etc.)
+3. Post feed with comments and reactions
+4. Private AI Therapist chat (one-on-one conversation)
+5. Virtual gift system using in-app coins
+6. Wallet & coins management
+7. Anonymous profile customization (nickname, avatar, bio)
+8. Settings (theme, language, terms, report)
+
+Monetization:
+- FREE users: Limited AI messages per day
+- PRO users: Extended AI quota + special perks
+
+====================================================
+BACKEND ARCHITECTURE
+====================================================
+
+Tech Stack:
+- Node.js + Express
+- MongoDB + Mongoose
+- JWT for anonymous authentication
+- TypeScript (strict mode)
+- JSON API only (no HTML views)
+
+Project Structure:
+backend/
+  src/
+    server.ts              # Entry point, Express app setup
+    config/
+      env.ts              # Environment variables loader
+      db.ts               # MongoDB connection via Mongoose
+    core/
+      errors/
+        AppError.ts       # Custom error class
+        errorMiddleware.ts # Global error handler
+      utils/
+        logger.ts         # Logging utility
+        validators.ts     # Input validation helpers
+      middleware/
+        authMiddleware.ts # JWT token verification
+        rateLimitMiddleware.ts # Rate limiting
+    models/               # Mongoose schemas
+      User.ts
+      Topic.ts
+      Post.ts
+      Comment.ts
+      AIChatSession.ts
+      Gift.ts
+      Transaction.ts
+      Report.ts
+      Block.ts
+    repositories/         # Data access layer
+      userRepository.ts
+      topicRepository.ts
+      postRepository.ts
+      commentRepository.ts
+      aiChatRepository.ts
+      walletRepository.ts
+      giftRepository.ts
+      reportRepository.ts
+    services/            # Business logic layer
+      authService.ts
+      topicService.ts
+      postService.ts
+      commentService.ts
+      aiChatService.ts
+      walletService.ts
+      giftService.ts
+      reportService.ts
+    controllers/         # Request handlers
+      authController.ts
+      topicController.ts
+      postController.ts
+      commentController.ts
+      aiChatController.ts
+      walletController.ts
+      giftController.ts
+      reportController.ts
+    routes/              # Express route definitions
+      index.ts
+      authRoutes.ts
+      topicRoutes.ts
+      postRoutes.ts
+      commentRoutes.ts
+      aiChatRoutes.ts
+      walletRoutes.ts
+      giftRoutes.ts
+      reportRoutes.ts
+
+Database Models:
+- User: nickname, avatarUrl, bio, isPro, proExpireAt, coins, banned
+- Topic: name, slug, description
+- Post: topicId, userId, content, tags, likeCount, commentCount, isDeleted
+- Comment: postId, userId, content, likeCount, isDeleted
+- AIChatSession: userId, messages array (role, content, createdAt)
+- Gift: name, icon, priceCoins
+- Transaction: userId, type, amount, meta
+- Report: reporterId, targetType, targetId, reason
+- Block: userId, blockedUserId
+
+API Endpoints:
+- POST /auth/anonymous          # Create anonymous user & get token
+- GET /topics                    # List all topics
+- GET /posts                     # List posts (with filters)
+- POST /posts                    # Create new post
+- GET /posts/:id                 # Get post detail
+- GET /posts/:id/comments        # Get comments for post
+- POST /posts/:id/comments       # Add comment to post
+- POST /ai/chat                  # Send message to AI therapist
+- GET /wallet                    # Get user wallet info
+- GET /gifts                     # List available gifts
+- POST /gifts/send               # Send gift to post/user
+- POST /report                   # Report content/user
+- POST /block                    # Block a user
+
+Authentication:
+- JWT tokens issued on anonymous login
+- Token stored in Authorization header: "Bearer <token>"
+- Token contains userId for identification
+
+Database Connection:
+- MongoDB URI from environment variable: MONGODB_URI
+- Connection established via Mongoose in config/db.ts
+
+====================================================
+FRONTEND ARCHITECTURE
+====================================================
+
+Tech Stack:
+- Flutter (null-safety)
+- GetX for routing, DI, and state management
+- Dio for HTTP networking
+- GetStorage for local storage (token, preferences)
+
+Project Structure:
+lib/
+  main.dart                      # App entry point
+  app/
+    config/
+      app_constants.dart        # App-wide constants
+      app_env.dart              # Environment config (API base URL)
+    routes/
+      app_routes.dart           # Route name constants
+      app_pages.dart            # GetX route definitions
+    theme/
+      app_theme.dart            # Theme configuration
+      app_colors.dart           # Color definitions
+      app_text_styles.dart      # Text style definitions
+    core/
+      bindings/
+        initial_binding.dart    # Initial dependency injection
+      error/
+        app_exceptions.dart     # Custom exception classes
+        error_handler.dart      # Error handling utilities
+      network/
+        api_client.dart         # Dio client wrapper (base URL, auth headers)
+        api_endpoints.dart      # API endpoint constants
+      widgets/                  # Reusable UI components
+        primary_button.dart
+        app_text_field.dart
+        app_appbar.dart
+        loading_indicator.dart
+        empty_state.dart
+        avatar_widget.dart
+        post_card.dart
+        comment_tile.dart
+      utils/
+        validators.dart
+        date_time_utils.dart
+        snackbar_utils.dart
+        dialog_utils.dart
+    data/
+      models/                   # Data models matching backend
+        user_model.dart
+        topic_model.dart
+        post_model.dart
+        comment_model.dart
+        ai_message_model.dart
+        wallet_model.dart
+        gift_model.dart
+      repositories/             # API call layer
+        auth_repository.dart
+        topic_repository.dart
+        post_repository.dart
+        comment_repository.dart
+        ai_chat_repository.dart
+        wallet_repository.dart
+        gift_repository.dart
+        report_repository.dart
+    modules/                    # Feature modules (GetX pattern)
+      splash/
+        splash_binding.dart
+        splash_controller.dart
+        splash_page.dart
+      onboarding/
+        onboarding_binding.dart
+        onboarding_controller.dart
+        onboarding_page.dart
+      home/
+        home_binding.dart
+        home_controller.dart
+        home_page.dart
+      topics/
+        topics_binding.dart
+        topics_controller.dart
+        topics_page.dart
+      posts/
+        post_list_binding.dart
+        post_list_controller.dart
+        post_list_page.dart
+        post_detail_binding.dart
+        post_detail_controller.dart
+        post_detail_page.dart
+        create_post_binding.dart
+        create_post_controller.dart
+        create_post_page.dart
+      ai_chat/
+        ai_chat_binding.dart
+        ai_chat_controller.dart
+        ai_chat_page.dart
+      wallet/
+        wallet_binding.dart
+        wallet_controller.dart
+        wallet_page.dart
+      profile/
+        profile_binding.dart
+        profile_controller.dart
+        profile_page.dart
+      settings/
+        settings_binding.dart
+        settings_controller.dart
+        settings_page.dart
+      gifts/
+        gifts_bottom_sheet.dart
+    localization/
+      en_US.dart                # English translations
+      vi_VN.dart                # Vietnamese translations
+      app_localization.dart     # Localization controller
+
+UI/UX Guidelines:
+- Modern, gradient, soft neon style (purple/blue/pink)
+- Rounded corners: 16-24px
+- Subtle shadows and blur effects
+- Support light & dark theme
+- Bottom navigation: Feed/Topics, AI Chat, Profile/Wallet
+- Onboarding: 2-3 pages explaining concept
+- Post list: Card layout with nickname, time ago, snippet, stats
+- Post detail: Full content + comment list + input at bottom
+- AI chat: Chat bubbles UI, show quota limit for FREE users
+- Wallet: Coins display, PRO status, topup/upgrade buttons (stubbed)
+- All text must use localization (en, vi)
+
+State Management:
+- GetX Controllers with Rx variables for loading, data, errors
+- Bindings inject controllers + repositories
+- api_client.dart handles baseUrl, auth token header, error mapping
+
+Navigation Flow:
+1. Splash → Check auth → Onboarding (if new) or Home
+2. Home: Bottom nav with Feed/Topics, AI Chat, Profile
+3. Feed → Post List → Post Detail → Comments
+4. Create Post flow
+5. AI Chat (one-on-one conversation)
+6. Profile → Settings, Wallet
+
+====================================================
+HOW EVERYTHING CONNECTS
+====================================================
+
+Authentication Flow:
+1. User opens app → Splash checks for stored token
+2. If no token → Onboarding → POST /auth/anonymous → Store token
+3. Token stored in GetStorage, sent in Authorization header for all requests
+
+Data Flow:
+1. UI (Page) → Controller → Repository → api_client → Backend API
+2. Backend: Route → Controller → Service → Repository → MongoDB
+3. Response flows back: Backend → Repository → Controller → UI update
+
+AI Chat Flow:
+1. User opens AI Chat → Load session from GET /ai/chat (or create new)
+2. User sends message → POST /ai/chat → Backend processes → Returns AI response
+3. FREE users: Check daily quota before allowing message
+4. PRO users: Extended quota
+
+Gift Flow:
+1. User views gifts → GET /gifts → Display available gifts
+2. User selects gift → POST /gifts/send → Deduct coins, create transaction
+3. Gift appears on post/user profile
+
+Post/Comment Flow:
+1. User creates post → POST /posts → Backend validates → Save to MongoDB
+2. User views feed → GET /posts → Display cards
+3. User opens post → GET /posts/:id → GET /posts/:id/comments → Display full thread
+4. User adds comment → POST /posts/:id/comments → Update commentCount
+
+====================================================
+ENVIRONMENT CONFIGURATION
+====================================================
+
+Backend:
+- MONGODB_URI: MongoDB connection string (from environment)
+- PORT: Server port (default 3000)
+- JWT_SECRET: Secret for JWT signing
+
+Frontend:
+- API_BASE_URL: Backend API base URL (e.g., http://localhost:3000/api)
+
+====================================================
+END OF BLUEPRINT
+====================================================
+
